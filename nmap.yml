@@ -1,0 +1,29 @@
+---
+- name: Установка и запуск Nmap на целевых хостах
+  hosts: targets
+  become: true
+
+  tasks:
+    - name: Обновить кэш apt
+      ansible.builtin.apt:
+        update_cache: yes
+
+    - name: Установить сканер NMAP
+      ansible.builtin.apt:
+        name: nmap
+        state: present
+
+    - name: Скопировать файл со списком целей
+      ansible.builtin.copy: 
+        src: targets.txt
+        dest: /tmp/targets.txt
+        mode: '0644'
+
+    - name: Запустить NMAP и просканировать цели
+      ansible.builtin.shell: "nmap -T4 -Pn -iL /tmp/targets.txt"
+      register: nmap_output
+
+
+    - name: Вывести результаты сканирования
+      ansible.builtin.debug:
+        var: nmap_output.stdout_lines
